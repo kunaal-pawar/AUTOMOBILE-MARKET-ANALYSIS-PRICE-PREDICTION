@@ -1,0 +1,92 @@
+name: MarketIQ CI/CD
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  validate-and-package:
+    name: Validate and package SAS project
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Validate project files
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          sas_files=( *.sas )
+          if (( ${#sas_files[@]} == 0 )); then
+            echo 'ERROR: No SAS programs found at the project root.' >&2
+            exit 1
+          fi
+          for file in "${sas_files[@]}"; do
+            if [[ ! -s "$file" ]]; then
+              echo "ERROR: $file is empty." >&2
+              exit 1
+            fi
+            if ! iconv -f UTF-8 -t UTF-8 "$file" >/dev/null 2>&1; then
+              echo "ERROR: $file is not valid UTF-8." >&2
+              exit 1
+            fi
+          done
+          echo "Validated ${#sas_files[@]} SAS programs."
+
+          if [[ ! -s README.md ]]; then
+            echo 'ERROR: README.md is missing or empty.' >&2
+            exit 1
+          fi
+
+      - name: Package project
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          files=( *.sas README.md )
+          if [[ -f MarketIQ_ss.pdf ]]; then
+            files+=( MarketIQ_ss.pdf )
+          fi
+          mkdir -p dist
+          package="MarketIQ-SAS-Project-${GITHUB_REF_NAME}.zip"
+          zip -j "dist/$package" "${files[@]}"
+          echo "PACKAGE_NAME=$package" >> "$GITHUB_ENV"
+
+      - name: Upload project package
+        uses: actions/upload-artifact@v4
+        with:
+          name: MarketIQ-SAS-Project-${{ github.ref_name }}
+          path: dist/*.zip
+          if-no-files-found: error
+          retention-days: 30
+
+  release:
+    name: Publish versioned release
+    needs: validate-and-package
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download project package
+        uses: actions/download-artifact@v4
+        with:
+          name: MarketIQ-SAS-Project-${{ github.ref_name }}
+          path: dist
+
+      - name: Publish GitHub Release
+        id: publish-release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.zip
+          generate_release_notes: true
+
