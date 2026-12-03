@@ -33,7 +33,7 @@ The programs expect a CAS session and CAS tables in the configured CAS library. 
 
 ## MLflow experiment tracking
 
-The [`mlflow_project`](mlflow_project/) folder adds an executable Python tracking path for both price regressions. It logs each model, its feature parameters, holdout metrics, coefficients, and test predictions. This runs independently of SAS Viya and uses the same bundled SASHELP.CARS CSV.
+The [`mlflow_project`](mlflow_project/) folder adds an executable Python tracking path for both price regressions. It logs each model, feature parameters, holdout metrics, coefficients, and test predictions, and registers model versions with tags and `baseline`/`champion` aliases. This runs independently of SAS Viya and uses the same bundled SASHELP.CARS CSV.
 
 Install and launch the local UI from the repository root:
 
@@ -44,4 +44,4 @@ python -m pip install -r mlflow_project/requirements.txt
 bash mlflow_project/start_server.sh
 ```
 
-In a second terminal, run `source .venv/bin/activate` and `python mlflow_project/train.py`. Then open <http://127.0.0.1:5000> and select the **MarketIQ Automobile Price Prediction** experiment. For a hosted tracking service, set `MLFLOW_TRACKING_URI` to its URL and manage authentication with that provider's secret manager. Never store credentials in Git.
+In a second terminal, run `source .venv/bin/activate` and `python mlflow_project/train.py`. Then open <http://127.0.0.1:5000>; the Models section shows registry versions, descriptions, tags, and aliases. For a hosted tracking service, set `MLFLOW_TRACKING_URI` to its URL and manage authentication with that provider's secret manager. Never store credentials in Git.

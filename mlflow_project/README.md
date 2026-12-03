@@ -5,7 +5,7 @@ This folder adds a reproducible Python MLflow tracking path alongside the SAS pr
 - `horsepower_only`: MSRP predicted from Horsepower.
 - `multiple_regression`: MSRP predicted from Horsepower, EngineSize, Cylinders, Weight, MPG_City, and Wheelbase.
 
-Both models use one seeded 80/20 train/test split and are evaluated on the same held-out rows. The script logs parameters, MAE, RMSE, MAPE, R², fitted scikit-learn models, coefficients, and test predictions to one MLflow experiment. The cylinder imputation matches `03_Data_Cleaning.sas`.
+Both models use one seeded 80/20 train/test split and are evaluated on the same held-out rows. The script logs parameters, MAE, RMSE, MAPE, R², fitted scikit-learn models, coefficients, and test predictions to one MLflow experiment. It also registers each trained model version in `MarketIQ_Automobile_Price_Predictor`, with model/version descriptions and metric tags. After comparison, the lower-MAE version receives the `champion` alias, while the horsepower-only model is marked `baseline`. The cylinder imputation matches `03_Data_Cleaning.sas`.
 
 ## Run a local MLflow tracking server
 
@@ -25,7 +25,17 @@ source .venv/bin/activate
 python mlflow_project/train.py
 ```
 
-Open <http://127.0.0.1:5000> and select the **MarketIQ Automobile Price Prediction** experiment. Runs and model artifacts are stored locally under `mlflow_project/mlflow.db` and `mlflow_project/mlartifacts/`, which are ignored by Git.
+Open <http://127.0.0.1:5000>, then open **Models** to view the registered model and its versions, tags, and aliases. Open **Experiments** → **MarketIQ Automobile Price Prediction** to inspect the runs and metrics. Runs, model versions, and artifacts are stored locally under `mlflow_project/mlflow.db` and `mlflow_project/mlartifacts/`, which are ignored by Git.
+
+The selected version can be loaded by its alias in Python:
+
+```python
+import mlflow
+
+model = mlflow.pyfunc.load_model(
+    "models:/MarketIQ_Automobile_Price_Predictor@champion"
+)
+```
 
 ## Use a hosted tracking server
 
