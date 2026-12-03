@@ -53,13 +53,17 @@ jobs:
             echo 'ERROR: Dashboard data or its attribution is missing.' >&2
             exit 1
           fi
+          if [[ ! -s mlflow_project/train.py || ! -s mlflow_project/requirements.txt ]]; then
+            echo 'ERROR: MLflow training code or requirements are missing.' >&2
+            exit 1
+          fi
 
       - name: Package project
         shell: bash
         run: |
           set -euo pipefail
           shopt -s nullglob
-          files=( *.sas README.md docs/index.html docs/data/cars.csv docs/data/README.md )
+          files=( *.sas README.md docs/index.html docs/data/cars.csv docs/data/README.md mlflow_project/train.py mlflow_project/requirements.txt mlflow_project/start_server.sh mlflow_project/README.md )
           if [[ -f MarketIQ_ss.pdf ]]; then
             files+=( MarketIQ_ss.pdf )
           fi
