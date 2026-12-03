@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import tempfile
 from pathlib import Path
@@ -221,6 +222,70 @@ def main() -> None:
         )
 
     winner = min(results, key=lambda result: result["metrics"]["MAE"])
+    baseline = next(result for result in results if result["model_name"] == "horsepower_only")
+    comparison = []
+    for metric in ("MAE", "RMSE", "MAPE_pct", "R2"):
+        baseline_value = baseline["metrics"][metric]
+        improved = (
+            (baseline_value - winner["metrics"][metric]) / abs(baseline_value) * 100
+            if baseline_value
+            else 0.0
+        )
+        comparison.append(
+            {
+                "metric": metric,
+                "baseline": baseline_value,
+                "champion": winner["metrics"][metric],
+                "improvement_pct": improved if metric != "R2" else -improved,
+                "preferred": "lower" if metric != "R2" else "higher",
+            }
+        )
+    comparison_summary = {
+        "selection_metric": "MAE",
+        "selection_rule": "Lower held-out MAE is better",
+        "baseline_model": baseline["model_name"],
+        "baseline_version": baseline["registered_version"],
+        "champion_model": winner["model_name"],
+        "champion_version": winner["registered_version"],
+        "same_seeded_split": True,
+        "seed": args.seed,
+        "test_size": args.test_size,
+        "metrics": comparison,
+    }
+    with tempfile.TemporaryDirectory(prefix="marketiq-compare-") as temp_dir:
+        comparison_path = Path(temp_dir) / "model_comparison.json"
+        comparison_path.write_text(json.dumps(comparison_summary, indent=2) + "\n")
+        with mlflow.start_run(run_name="model_comparison", nested=False):
+            mlflow.set_tags(
+                {
+                    "project": "MarketIQ Automobile Analysis",
+                    "comparison": "horsepower_only_vs_multiple_regression",
+                    "selection_metric": "MAE",
+                    "winner": winner["model_name"],
+                }
+            )
+            mlflow.log_params(
+                {
+                    "baseline_model": baseline["model_name"],
+                    "champion_model": winner["model_name"],
+                    "random_state": args.seed,
+                    "test_size": args.test_size,
+                    "comparison_rule": "Lower held-out MAE is better",
+                }
+            )
+            for item in comparison:
+                mlflow.log_metric(f"baseline_{item['metric']}", item["baseline"])
+                mlflow.log_metric(f"champion_{item['metric']}", item["champion"])
+                mlflow.log_metric(f"improvement_{item['metric']}_pct", item["improvement_pct"])
+            mlflow.log_artifact(str(comparison_path), artifact_path="comparison")
+    print("Model comparison (same held-out test rows):")
+    for item in comparison:
+        direction = "lower is better" if item["metric"] != "R2" else "higher is better"
+        print(
+            f"  {item['metric']}: baseline={item['baseline']:.4f}, "
+            f"champion={item['champion']:.4f}, improvement={item['improvement_pct']:.2f}% "
+            f"({direction})"
+        )
     print(f"Lower-MAE run: {winner['run_id']}")
     if not args.no_register:
         client = MlflowClient()
@@ -231,7 +296,6 @@ def main() -> None:
         client.set_registered_model_tag(REGISTERED_MODEL_NAME, "project", "MarketIQ")
         client.set_registered_model_tag(REGISTERED_MODEL_NAME, "target", "MSRP")
         client.set_registered_model_tag(REGISTERED_MODEL_NAME, "dataset", "SASHELP.CARS 2004 sample")
-        baseline = next(result for result in results if result["model_name"] == "horsepower_only")
         champion = winner
         client.set_registered_model_alias(
             REGISTERED_MODEL_NAME, "baseline", baseline["registered_version"]
@@ -244,6 +308,32 @@ def main() -> None:
         )
         client.set_model_version_tag(
             REGISTERED_MODEL_NAME, champion["registered_version"], "release_stage", "champion"
+        )
+        client.set_model_version_tag(
+            REGISTERED_MODEL_NAME, baseline["registered_version"], "comparison_role", "baseline"
+        )
+        client.set_model_version_tag(
+            REGISTERED_MODEL_NAME, champion["registered_version"], "comparison_role", "champion"
+        )
+        improvement = (baseline["metrics"]["MAE"] - champion["metrics"]["MAE"]) / baseline["metrics"]["MAE"] * 100
+        client.update_model_version(
+            name=REGISTERED_MODEL_NAME,
+            version=champion["registered_version"],
+            description=(
+                f"CHAMPION: {champion['model_name']} using {', '.join(NEW_FEATURES)}. "
+                f"Same seeded holdout as baseline. MAE ${champion['metrics']['MAE']:,.2f} "
+                f"vs baseline ${baseline['metrics']['MAE']:,.2f} ({improvement:.2f}% lower); "
+                f"RMSE ${champion['metrics']['RMSE']:,.2f}; R² {champion['metrics']['R2']:.4f}."
+            ),
+        )
+        client.update_model_version(
+            name=REGISTERED_MODEL_NAME,
+            version=baseline["registered_version"],
+            description=(
+                f"BASELINE: horsepower_only using Horsepower. Same seeded holdout as champion. "
+                f"MAE ${baseline['metrics']['MAE']:,.2f}; "
+                f"RMSE ${baseline['metrics']['RMSE']:,.2f}; R² {baseline['metrics']['R2']:.4f}."
+            ),
         )
         print(
             f"Registry aliases: baseline -> v{baseline['registered_version']}; "

@@ -45,3 +45,5 @@ bash mlflow_project/start_server.sh
 ```
 
 In a second terminal, run `source .venv/bin/activate` and `python mlflow_project/train.py`. Then open <http://127.0.0.1:5000>; the Models section shows registry versions, descriptions, tags, and aliases. For a hosted tracking service, set `MLFLOW_TRACKING_URI` to its URL and manage authentication with that provider's secret manager. Never store credentials in Git.
+
+To compare the registered versions without retraining, run `python mlflow_project/compare_registered.py --tracking-uri http://127.0.0.1:5000`. It verifies the models share a seeded test split, logs side-by-side metrics and a report to the experiment, and assigns the `champion` alias to the model with lower holdout MAE.

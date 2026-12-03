@@ -27,6 +27,14 @@ python mlflow_project/train.py
 
 Open <http://127.0.0.1:5000>, then open **Models** to view the registered model and its versions, tags, and aliases. Open **Experiments** → **MarketIQ Automobile Price Prediction** to inspect the runs and metrics. Runs, model versions, and artifacts are stored locally under `mlflow_project/mlflow.db` and `mlflow_project/mlartifacts/`, which are ignored by Git.
 
+To compare the versions already in the registry and add an explicit comparison run without retraining or creating new model versions:
+
+```bash
+python mlflow_project/compare_registered.py --tracking-uri http://127.0.0.1:5000
+```
+
+The utility uses the existing registered model runs, verifies that both were evaluated with the same seeded split, assigns the `baseline` and `champion` aliases based on held-out MAE, updates version descriptions/tags, and logs a side-by-side comparison run with an artifact under **Experiments**. Lower MAE, RMSE, and MAPE are preferred; higher R² is preferred. Use **Models** to review versions and aliases, and **Experiments** → `registered_model_comparison` to review the metrics and report artifact.
+
 The selected version can be loaded by its alias in Python:
 
 ```python
