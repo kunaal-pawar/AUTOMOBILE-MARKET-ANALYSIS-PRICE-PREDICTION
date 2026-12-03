@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <title>MarketIQ | Project Delivery Dashboard</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17243a;
+      --muted: #65738a;
+      --line: #e4eaf2;
+      --paper: #fff;
+      --canvas: #f4f7fb;
+      --navy: #101827;
+      --blue: #356cf6;
+      --mint: #0c9b78;
+      --amber: #b56a08;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--canvas);
+      color: var(--ink);
+      font: 15px/1.55 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    a { color: inherit; }
+    .hero {
+      color: #fff;
+      background: radial-gradient(ellipse at 78% 0%, #234a84 0, transparent 38%), var(--navy);
+      padding: 42px max(24px, calc((100vw - 1120px) / 2)) 34px;
+    }
+    .topline, .hero-row, .section-heading, .card-heading, .pipeline-head, .footer-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 18px;
+    }
+    .brand { color: #9bb7ff; font-size: 12px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+    .repo-link { color: #d8e2f5; font-size: 13px; text-decoration: none; }
+    .repo-link:hover, a:hover { text-decoration: underline; }
+    .hero-row { align-items: end; margin-top: 36px; }
+    h1 { margin: 0; font-size: clamp(32px, 5vw, 52px); line-height: 1.08; letter-spacing: -.04em; }
+    .subtitle { margin: 13px 0 0; color: #b8c5d9; font-size: 16px; max-width: 650px; }
+    .status-box { min-width: 245px; border: 1px solid #3b4a60; border-radius: 12px; padding: 13px 15px; background: #182438; }
+    .status-label { color: #b8c5d9; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; }
+    .status-box img { display: block; min-height: 20px; margin-top: 8px; }
+    main { max-width: 1120px; margin: 0 auto; padding: 28px 24px 48px; }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .stat, .card, .pipeline, .scope-note { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; }
+    .stat { padding: 18px 20px; }
+    .stat-label { color: var(--muted); font-size: 12px; }
+    .stat-value { margin-top: 4px; font-size: 24px; font-weight: 750; letter-spacing: -.03em; }
+    .stat-detail { color: var(--muted); font-size: 12px; }
+    .section-heading { margin: 34px 0 14px; }
+    h2 { margin: 0; font-size: 20px; letter-spacing: -.02em; }
+    .eyebrow { color: var(--muted); font-size: 12px; }
+    .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .card { min-height: 235px; padding: 20px; }
+    .icon { display: grid; width: 38px; height: 38px; place-items: center; border-radius: 11px; font-size: 18px; font-weight: 700; }
+    .icon.blue { color: var(--blue); background: #edf2ff; }
+    .icon.green { color: var(--mint); background: #e9f8f3; }
+    .icon.amber { color: var(--amber); background: #fff4e4; }
+    .card h3 { margin: 17px 0 6px; font-size: 17px; }
+    .card p { margin: 0; color: var(--muted); font-size: 13px; }
+    .card ul { margin: 14px 0 0; padding-left: 18px; color: #344258; font-size: 13px; }
+    .card li + li { margin-top: 5px; }
+    .tag { display: inline-flex; align-items: center; gap: 6px; border-radius: 99px; padding: 4px 9px; background: #eef2f7; color: #41516b; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .tag::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .tag.configured { color: #146c56; background: #e9f8f3; }
+    .pipeline { margin-top: 18px; padding: 22px; }
+    .pipeline-head { align-items: start; margin-bottom: 22px; }
+    .pipeline-head p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+    .flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .flow-step { position: relative; min-height: 104px; border: 1px solid var(--line); border-radius: 11px; padding: 14px; }
+    .flow-step:not(:last-child)::after { content: "→"; position: absolute; top: 35px; right: -13px; z-index: 1; display: grid; width: 22px; height: 22px; place-items: center; border-radius: 50%; background: #fff; color: #8290a6; font-weight: 700; }
+    .step-no { color: var(--blue); font-size: 11px; font-weight: 800; letter-spacing: .12em; }
+    .flow-step strong { display: block; margin-top: 7px; font-size: 14px; }
+    .flow-step span:last-child { display: block; margin-top: 3px; color: var(--muted); font-size: 12px; }
+    .scope-note { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 18px; padding: 20px 22px; }
+    .scope-note h3 { margin: 0 0 6px; font-size: 14px; }
+    .scope-note p { margin: 0; color: var(--muted); font-size: 13px; }
+    .links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+    .button { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--line); border-radius: 9px; padding: 9px 12px; background: #fff; color: #263650; font-size: 12px; font-weight: 700; text-decoration: none; }
+    .button.primary { border-color: var(--blue); background: var(--blue); color: #fff; }
+    footer { max-width: 1120px; margin: 0 auto; padding: 0 24px 28px; color: var(--muted); font-size: 12px; }
+    @media (max-width: 760px) {
+      .hero-row, .topline, .section-heading, .pipeline-head { align-items: flex-start; flex-direction: column; }
+      .status-box { min-width: 0; width: 100%; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .cards { grid-template-columns: 1fr; }
+      .flow { grid-template-columns: 1fr 1fr; }
+      .flow-step:nth-child(2)::after { display: none; }
+      .scope-note { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 420px) { .flow { grid-template-columns: 1fr; } .flow-step::after { display: none !important; } }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="topline">
+      <div class="brand">MarketIQ · Delivery Overview</div>
+      <a class="repo-link" href="https://github.com/kunaal-pawar/AUTOMOBILE-MARKET-ANALYSIS-PRICE-PREDICTION">GitHub repository ↗</a>
+    </div>
+    <div class="hero-row">
+      <div>
+        <h1>Automobile Market<br>Analysis &amp; Price Prediction</h1>
+        <p class="subtitle">A clear view of the project source, automated checks, and release process.</p>
+      </div>
+      <div class="status-box">
+        <div class="status-label">Latest workflow status</div>
+        <a href="https://github.com/kunaal-pawar/AUTOMOBILE-MARKET-ANALYSIS-PRICE-PREDICTION/actions/workflows/ci-cd.yml">
+          <img src="https://github.com/kunaal-pawar/AUTOMOBILE-MARKET-ANALYSIS-PRICE-PREDICTION/actions/workflows/ci-cd.yml/badge.svg?branch=main" alt="GitHub Actions workflow status">
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="stats" aria-label="Project summary">
+      <div class="stat"><div class="stat-label">SAS programs</div><div class="stat-value">16</div><div class="stat-detail">Analysis, modeling &amp; comparison</div></div>
+      <div class="stat"><div class="stat-label">Version control</div><div class="stat-value">GitHub</div><div class="stat-detail">Main branch · commit history</div></div>
+      <div class="stat"><div class="stat-label">CI trigger</div><div class="stat-value">Push + PR</div><div class="stat-detail">Changes to main</div></div>
+      <div class="stat"><div class="stat-label">Release trigger</div><div class="stat-value">v* tags</div><div class="stat-detail">Versioned ZIP release</div></div>
+    </section>
+
+    <div class="section-heading">
+      <h2>Delivery practices</h2>
+      <span class="eyebrow">What is configured in this repository</span>
+    </div>
+
+    <section class="cards" aria-label="Version control and automation details">
+      <article class="card">
+        <div class="card-heading"><div class="icon blue">⌘</div><span class="tag configured">In use</span></div>
+        <h3>Version control</h3>
+        <p>Project code and workflow configuration are stored in GitHub.</p>
+        <ul>
+          <li>Source files tracked in the <code>main</code> branch</li>
+          <li>Changes recorded as commits</li>
+          <li>Pull requests can be checked before merging</li>
+        </ul>
+      </article>
+
+      <article class="card">
+        <div class="card-heading"><div class="icon green">✓</div><span class="tag configured">Configured</span></div>
+        <h3>Continuous integration</h3>
+        <p>GitHub Actions runs checks when code is proposed or pushed.</p>
+        <ul>
+          <li>Confirms SAS source files exist and are nonempty</li>
+          <li>Checks source files use valid UTF-8</li>
+          <li>Builds a ZIP package and keeps it as an artifact for 30 days</li>
+        </ul>
+      </article>
+
+      <article class="card">
+        <div class="card-heading"><div class="icon amber">⇧</div><span class="tag configured">Configured</span></div>
+        <h3>Continuous delivery</h3>
+        <p>A version tag turns the validated project package into a GitHub Release.</p>
+        <ul>
+          <li>Push a tag such as <code>v1.0.0</code></li>
+          <li>Workflow attaches the ZIP package to the release</li>
+          <li>Release notes are generated from repository changes</li>
+        </ul>
+      </article>
+    </section>
+
+    <section class="pipeline" aria-label="Pipeline flow">
+      <div class="pipeline-head">
+        <div><h2>How a change moves through the pipeline</h2><p>CI runs for pushes and pull requests. The release step runs for version tags.</p></div>
+        <a class="button" href="https://github.com/kunaal-pawar/AUTOMOBILE-MARKET-ANALYSIS-PRICE-PREDICTION/actions">View workflow runs ↗</a>
+      </div>
+      <div class="flow">
+        <div class="flow-step"><span class="step-no">STEP 01</span><strong>Commit or pull request</strong><span>Source change enters GitHub</span></div>
+        <div class="flow-step"><span class="step-no">STEP 02</span><strong>Validate files</strong><span>Check presence, content &amp; encoding</span></div>
+        <div class="flow-step"><span class="step-no">STEP 03</span><strong>Package project</strong><span>Create and upload a ZIP artifact</span></div>
+        <div class="flow-step"><span class="step-no">STEP 04</span><strong>Publish release</strong><span>Attach ZIP when a <code>v*</code> tag is pushed</span></div>
+      </div>
+    </section>
+
+    <section class="scope-note" aria-label="Project scope and limitations">
+      <div><h3>Project work represented</h3><p>Exploration, cleaning, descriptive and categorical analysis, visualizations, regression, price prediction, model evaluation, and old/new model comparison are included as SAS programs.</p></div>
+      <div><h3>What this pipeline does not claim</h3><p>GitHub Actions does not compile or execute SAS and does not deploy to SAS Viya. The workflow validates and packages source files; SAS results must be run and reviewed in a SAS environment.</p></div>
+    </section>
+
+    <nav class="links" aria-label="Project links">
+      <a class="button primary" href="https://github.com/kunaal-pawar/AUTOMOBILE-MARKET-ANALYSIS-PRICE-PREDICTION/actions/workflows/ci-cd.yml">Read CI/CD workflow ↗</a>
+      <a class="button" href="https://github.com/kunaal-pawar/AUTOMOBILE-MARKET-ANALYSIS-PRICE-PREDICTION/commits/main">View commit history ↗</a>
+      <a class="button" href="https://github.com/kunaal-pawar/AUTOMOBILE-MARKET-ANALYSIS-PRICE-PREDICTION/releases">View releases ↗</a>
+    </nav>
+  </main>
+
+  <footer><div class="footer-row"><span>MarketIQ · Automobile Analysis &amp; Price Prediction</span><span>Dashboard reflects repository configuration; check the live workflow badge for run status.</span></div></footer>
+</body>
+</html>

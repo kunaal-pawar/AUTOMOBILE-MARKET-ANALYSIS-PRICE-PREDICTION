@@ -45,13 +45,17 @@ jobs:
             echo 'ERROR: README.md is missing or empty.' >&2
             exit 1
           fi
+          if [[ ! -s docs/index.html ]]; then
+            echo 'ERROR: docs/index.html dashboard is missing or empty.' >&2
+            exit 1
+          fi
 
       - name: Package project
         shell: bash
         run: |
           set -euo pipefail
           shopt -s nullglob
-          files=( *.sas README.md )
+          files=( *.sas README.md docs/index.html )
           if [[ -f MarketIQ_ss.pdf ]]; then
             files+=( MarketIQ_ss.pdf )
           fi
