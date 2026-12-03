@@ -4,7 +4,7 @@ SAS programs for automobile market analysis and MSRP prediction. The project use
 
 ## Project dashboard
 
-Open [`docs/index.html`](docs/index.html) in a browser for a presentation-friendly summary of the repository, CI/CD workflow, and project scope. The workflow badge links to the live GitHub Actions status. The dashboard describes the configured checks and release packaging; it does not imply that SAS programs have been executed.
+Open [`docs/index.html`](docs/index.html) in a browser for a three-page interactive dashboard inspired by the Viya screenshots. It includes filters for origin, vehicle type, and drivetrain and charts for market mix, price by vehicle and manufacturer, performance and fuel economy, MSRP distribution, origin mix, and estimated versus actual prices. The dashboard embeds the SASHELP.CARS sample data, so it works locally without a SAS connection. Its browser-side holdout estimates are illustrative and can differ from SAS Viya results. See [`docs/data/README.md`](docs/data/README.md) for data attribution.
 
 ## CI/CD
 
@@ -12,7 +12,7 @@ The GitHub Actions workflow at `.github/workflows/ci-cd.yml`:
 
 - Runs for pull requests into `main` and pushes to `main`.
 - Checks that SAS programs are present, nonempty, and valid UTF-8, and that the README and dashboard exist.
-- Packages the SAS programs, dashboard, this README, and `MarketIQ_ss.pdf` (when present) as a ZIP artifact.
+- Packages the SAS programs, dashboard and source data, this README, and `MarketIQ_ss.pdf` (when present) as a ZIP artifact.
 - Uploads the ZIP as a workflow artifact for 30 days.
 - Publishes the ZIP as a GitHub Release when a version tag such as `v1.0.0` is pushed.
 
