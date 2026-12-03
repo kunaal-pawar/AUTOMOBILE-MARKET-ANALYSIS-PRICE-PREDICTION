@@ -11,7 +11,7 @@ Open [`docs/index.html`](docs/index.html) in a browser for a presentation-friend
 The GitHub Actions workflow at `.github/workflows/ci-cd.yml`:
 
 - Runs for pull requests into `main` and pushes to `main`.
-- Checks that SAS programs are present, nonempty, and valid UTF-8, and that this README exists.
+- Checks that SAS programs are present, nonempty, and valid UTF-8, and that the README and dashboard exist.
 - Packages the SAS programs, dashboard, this README, and `MarketIQ_ss.pdf` (when present) as a ZIP artifact.
 - Uploads the ZIP as a workflow artifact for 30 days.
 - Publishes the ZIP as a GitHub Release when a version tag such as `v1.0.0` is pushed.
